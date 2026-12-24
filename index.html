@@ -202,7 +202,7 @@ textarea.fbin{font-family:ui-monospace,monospace;font-size:13px;resize:vertical}
 .crown{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-style:normal;font-size:20px}
 .rrest{margin-top:8px}
 .ichoice{display:grid;gap:8px;text-align:left}.ichoice .card{width:100%}
-.phead{display:flex;gap:12px;align-items:center;text-align:left}.ptiles{grid-template-columns:repeat(3,1fr);margin-top:12px;gap:6px}.modal .ptiles .tile{display:grid;flex-direction:column;justify-items:center;align-content:center;gap:2px;text-align:center;padding:10px 4px}.ptiles .tile b{font-size:16px}.ptiles .tile span{font-size:11.5px;color:var(--ink2);line-height:1.2}.pbadges{display:flex;flex-wrap:wrap;gap:4px;font-size:22px}
+.phead{display:flex;gap:12px;align-items:center;text-align:left}.phead.pth{margin:-6px -6px 0;padding:14px;border-radius:16px;border:2px solid;color:#fff;text-shadow:0 1px 3px #0008}.pth .pav{background:#ffffff26}.pth h3{color:#fff}.ptag{font-size:13px;font-weight:700;opacity:.8;margin-left:2px}.ptitle{font-weight:800;font-size:15px;margin-top:2px}.pst{font-size:12.5px;opacity:.9;margin-top:2px}.pst .dot{box-shadow:0 0 0 3px #fff6}.pthm{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;text-align:left}.pthm .sw{flex:none;width:28px;height:28px;border-radius:8px;border:1px solid var(--line)}.rtitle{font-size:11.5px;font-weight:700;color:var(--accent);text-align:center;line-height:1.2}.ptiles{grid-template-columns:repeat(3,1fr);margin-top:12px;gap:6px}.modal .ptiles .tile{display:grid;grid-template-columns:1fr;justify-items:center;align-content:center;gap:2px;text-align:center;padding:10px 4px}.ptiles .tile b{font-size:16px}.ptiles .tile span{font-size:11.5px;color:var(--ink2);line-height:1.2}.pbadges{display:flex;flex-wrap:wrap;gap:4px;font-size:22px}
 .modal .box.wide .phead h3{text-align:left}
 .qhint{margin:-6px 0 10px;font-size:13.5px}
 .tag.en{background:#1d4ed8;color:#fff}
@@ -918,7 +918,7 @@ function pushProgress(now){
   if(!ON.user) return; clearTimeout(ON.pushT);
   const go=()=>{ if(!ON.user) return; const d=Object.assign({},S); delete d.snd; delete d.set;
     FB.setDoc(pref(me()),{data:JSON.stringify(d),xp:S.xp,updatedAt:FB.serverTimestamp()}).catch(e=>console.warn(e));
-    const T=S.st||{}; FB.updateDoc(uref(me()),{xp:S.xp,level:lvl(S.xp).i+1,achN:Object.keys(S.ach||{}).length,ach:Object.keys(S.ach||{}).sort((a,b)=>S.ach[a]-S.ach[b]).slice(-40),answered:S.answered||0,acc:T.n?Math.round(T.ok/T.n*100):null,bestStreak:S.bestStreak||0}).catch(()=>{}); };
+    const T=S.st||{}; FB.updateDoc(uref(me()),{xp:S.xp,level:lvl(S.xp).i+1,title:lvl(S.xp).name,theme:curTheme(),achN:Object.keys(S.ach||{}).length,ach:Object.keys(S.ach||{}).sort((a,b)=>S.ach[a]-S.ach[b]).slice(-40),answered:S.answered||0,acc:T.n?Math.round(T.ok/T.n*100):null,bestStreak:S.bestStreak||0}).catch(()=>{}); };
   if(now) go(); else ON.pushT=setTimeout(go,4000);
 }
 
@@ -1110,7 +1110,7 @@ async function roomCreate(inviteUid){
   if(!ON.user) return; const P=ON.prof||{};
   let id; for(let k=0;k<5;k++){ id=rcode(); const r=await FB.getDoc(rref(id)); if(!r.exists()) break; }
   const st={mode:'classic',g:'ALL',lang:S.set.lang||'tr',types:S.set.types.slice(),n:10,t:15};
-  await FB.setDoc(rref(id),{host:me(),status:'lobby',round:0,settings:st,players:{[me()]:{name:P.name||'Oyuncu',avatar:P.avatar||'👤',score:0,lives:3,ok:0,at:Date.now()}},invited:inviteUid?[inviteUid]:[],ans:{},qi:0,phase:'answer',createdAt:FB.serverTimestamp(),updatedAt:FB.serverTimestamp()});
+  await FB.setDoc(rref(id),{host:me(),status:'lobby',round:0,settings:st,players:{[me()]:{name:P.name||'Oyuncu',avatar:P.avatar||'👤',title:lvl(S.xp).name,score:0,lives:3,ok:0,at:Date.now()}},invited:inviteUid?[inviteUid]:[],ans:{},qi:0,phase:'answer',createdAt:FB.serverTimestamp(),updatedAt:FB.serverTimestamp()});
   roomOpen(id); if(inviteUid) toast('📨','Davet gönderildi. Oyuncu katılınca odada görünecek.');
 }
 async function roomJoin(code){
@@ -1121,7 +1121,7 @@ async function roomJoin(code){
     if(mine&&!mine.left){ roomOpen(code); return; }
     if(R.status!=='lobby'){ toast('⚠️','Bu odada oyun başlamış. Bitince yeniden dene.'); return; }
     if(activeIds(R).length>=8){ toast('⚠️','Oda dolu (en fazla 8 oyuncu).'); return; }
-    const P=ON.prof||{}; await FB.updateDoc(rref(code),{['players.'+me()]:{name:P.name||'Oyuncu',avatar:P.avatar||'👤',score:0,lives:3,ok:0,at:Date.now()},updatedAt:FB.serverTimestamp()});
+    const P=ON.prof||{}; await FB.updateDoc(rref(code),{['players.'+me()]:{name:P.name||'Oyuncu',avatar:P.avatar||'👤',title:lvl(S.xp).name,score:0,lives:3,ok:0,at:Date.now()},updatedAt:FB.serverTimestamp()});
     roomOpen(code); SFX.combo();
   }catch(e){ toast('⚠️',esc(authMsg(e))); }
 }
@@ -1236,7 +1236,7 @@ function lobbyView(R){
   RM_.view=true; const host=R.host===me(), s=R.settings, ids=activeIds(R);
   const chip=(k,v,l)=>'<button class="chip" '+(host?'data-rset="'+k+':'+v+'"':'disabled')+' aria-pressed="'+(String(s[k])===String(v))+'">'+l+'</button>';
   let h='<h2 style="margin-top:8px">🎮 Oyun odası</h2><div class="panel rcode"><div class="muted">Oda kodu</div><div class="code" aria-label="Oda kodu '+R.id.split('').join(' ')+'">'+R.id+'</div><button class="chip" data-rcopy>📋 Kopyala</button><p class="muted" style="margin:8px 0 0;font-size:13px">Arkadaşların ⚔️ → <b>Koda katıl</b> ile bu kodu girerek odaya gelir. En fazla 8 oyuncu.</p></div>';
-  h+='<h2>Oyuncular ('+ids.length+'/8)</h2><div class="rplayers">'+ids.map(u=>{ const p=R.players[u]; return '<button class="rcard'+(u===me()?' me':'')+'" data-prof="'+u+'"><span class="rav big">'+p.avatar+'</span><b>'+esc(p.name)+'</b><small class="muted">'+(u===R.host?'👑 Oda sahibi':u===me()?'Sen':'Hazır')+'</small></button>'; }).join('')+(host&&ids.length<8?'<button class="rcard add" data-rinvlist><span class="rav big">➕</span><b>Davet et</b><small class="muted">Çevrimiçi oyuncular</small></button>':'')+'</div>';
+  h+='<h2>Oyuncular ('+ids.length+'/8)</h2><div class="rplayers">'+ids.map(u=>{ const p=R.players[u]; return '<button class="rcard'+(u===me()?' me':'')+'" data-prof="'+u+'"><span class="rav big">'+p.avatar+'</span><b>'+esc(p.name)+'</b>'+(p.title?'<small class="rtitle">'+esc(p.title)+'</small>':'')+'<small class="muted">'+(u===R.host?'👑 Oda sahibi':u===me()?'Sen':'Hazır')+'</small></button>'; }).join('')+(host&&ids.length<8?'<button class="rcard add" data-rinvlist><span class="rav big">➕</span><b>Davet et</b><small class="muted">Çevrimiçi oyuncular</small></button>':'')+'</div>';
   h+='<h2>Oyun ayarları</h2><div class="panel">'+(host?'':'<p class="muted" style="margin-top:0">Ayarları oda sahibi seçiyor.</p>');
   h+='<div class="lbl">Oyun modu</div><div class="row">'+Object.entries(RMODES).map(([k,v])=>chip('mode',k,v[0]+' '+v[1])).join('')+'</div><p class="muted" style="font-size:13px;margin:6px 0 0">'+RMO(s.mode)[2]+'</p>';
   h+='<div class="lbl">Konu</div><div class="row">'+chip('g','ALL','Toplu')+BANK.groups.map(g=>chip('g',g.id,g.id==='EK'?'Ekler':'Madde '+g.id)).join('')+'</div>';
@@ -1254,7 +1254,7 @@ async function roomStart(){
   const N=s.mode==='survival'?Math.min(60,pl.length):s.n;
   if(pl.length<Math.min(N,5)||pl.length<N){ toast('⚠️','Bu ayarlarla yeterli soru yok ('+pl.length+'). Tür, dil veya konu ekle.'); return; }
   const qs=shuf(pl).slice(0,N).map(q=>JSON.parse(JSON.stringify(q)));
-  const players={}; activeIds(R).forEach(u=>{ const p=R.players[u]; players[u]={name:p.name,avatar:p.avatar,score:0,lives:3,ok:0,at:p.at||Date.now()}; });
+  const players={}; activeIds(R).forEach(u=>{ const p=R.players[u]; players[u]={name:p.name,avatar:p.avatar,title:p.title||'',score:0,lives:3,ok:0,at:p.at||Date.now()}; });
   try{ await FB.updateDoc(rref(R.id),{status:'playing',round:(R.round||0)+1,qs,qi:0,phase:'answer',ans:{},players,invited:[],updatedAt:FB.serverTimestamp()}); SFX.combo(); }
   catch(e){ toast('⚠️',esc(authMsg(e))); }
 }
@@ -1277,7 +1277,7 @@ function roomResults(R){
   h+='<div class="actions">'+(isHost()?'<button class="btn primary" data-rnew>🔁 Yeni oyun</button>':'<span class="muted">Oda sahibi yeni oyun başlatabilir…</span>')+'<button class="btn" data-rleave>🏠 Odadan çık</button></div>';
   $('#app').innerHTML=h; window.scrollTo(0,0); if(mi===0&&!RM_.celebrated){ RM_.celebrated=key; rain(); SFX.win(); }
 }
-async function roomReset(){ const R=RM_.R; if(!R||!isHost()) return; const players={}; activeIds(R).forEach(u=>{ const p=R.players[u]; players[u]={name:p.name,avatar:p.avatar,score:0,lives:3,ok:0,at:p.at||Date.now()}; });
+async function roomReset(){ const R=RM_.R; if(!R||!isHost()) return; const players={}; activeIds(R).forEach(u=>{ const p=R.players[u]; players[u]={name:p.name,avatar:p.avatar,title:p.title||'',score:0,lives:3,ok:0,at:p.at||Date.now()}; });
   await FB.updateDoc(rref(R.id),{status:'lobby',players,ans:{},qi:0,phase:'answer',qs:[],updatedAt:FB.serverTimestamp()}).catch(e=>toast('⚠️',esc(authMsg(e)))); }
 
 /* --- invitations to rooms --- */
@@ -1323,9 +1323,10 @@ async function showProfile(uid){
   if(!p){ toast('⚠️','Profil bulunamadı.'); return; } PL[uid]=p;
   const on=Date.now()-ts(p.lastSeen)<18e4, since=ts(p.createdAt), acc=p.acc!=null?'%'+p.acc:'–';
   const badges=(p.ach||[]).filter(k=>ACH[k]).slice(-16);
+  const li=Math.max(0,Math.min(49,(p.level||1)-1)), ti=p.theme!=null&&p.theme<=li?p.theme:li, TH=themeOf(ti), RK=themeOf(li), title=p.title||LEVELS[li][1];
   const st=(v,l)=>'<div class="tile"><b>'+v+'</b><span>'+l+'</span></div>';
   $$('.modal.prof-m').forEach(x=>x.remove()); const d=document.createElement('div'); d.className='modal prof-m';
-  d.innerHTML='<div class="box wide" role="dialog" aria-modal="true" aria-label="Oyuncu profili"><div class="phead"><span class="pav">'+(p.avatar||'👤')+'</span><div><h3 style="margin:0">'+pname(p)+'</h3><div class="muted" style="font-size:13px">'+(on?'<span class="dot"></span> Çevrimiçi':'Son görülme: '+(ts(p.lastSeen)?new Date(ts(p.lastSeen)).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}):'–'))+'</div></div></div>'+
+  d.innerHTML='<div class="box wide" role="dialog" aria-modal="true" aria-label="Oyuncu profili"><div class="phead pth" style="background:linear-gradient('+TH.ang+'deg,'+TH.h[0]+','+TH.h[1]+','+TH.h[2]+');border-color:'+(TH.r>=8?'#d4a017':TH.frame)+'"><span class="pav">'+(p.avatar||'👤')+'</span><div style="min-width:0"><h3 style="margin:0">'+esc(p.name)+'<span class="ptag">#'+tagOf(uid)+'</span></h3><div class="ptitle">'+RK.ic+' '+esc(title)+'</div><div class="pst">'+(on?'<span class="dot"></span> Çevrimiçi':'Son görülme: '+(ts(p.lastSeen)?new Date(ts(p.lastSeen)).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}):'–'))+'</div></div></div><div class="pthm"><span class="sw" style="background:linear-gradient('+TH.ang+'deg,'+TH.h[0]+','+TH.h[1]+','+TH.h[2]+')" aria-hidden="true"></span><span><b>Tema:</b> '+esc(TH.name)+' <span class="muted">· '+esc(TH.pd)+' desen · '+esc(TH.orn)+'</span></span></div>'+
     '<div class="tiles ptiles">'+st('Sv '+(p.level||1),(p.xp||0)+' XP')+st(acc,'doğruluk')+st(p.answered||0,'cevaplanan soru')+st((p.rwins||0)+' / '+(p.rgames||0),'oda birinciliği / oyun')+st((p.wins||0)+'-'+(p.draws||0)+'-'+(p.losses||0),'düello G-B-M')+st(p.achN||0,'rozet')+'</div>'+
     (badges.length?'<div class="lbl">Rozetler</div><div class="pbadges">'+badges.map(k=>'<span title="'+esc(ACH[k][1])+'">'+ACH[k][0]+'</span>').join('')+'</div>':'')+
     (since?'<p class="muted" style="font-size:12.5px;margin:10px 0 0">Üyelik: '+new Date(since).toLocaleDateString('tr-TR')+'</p>':'')+
