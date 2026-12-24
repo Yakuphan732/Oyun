@@ -202,7 +202,7 @@ textarea.fbin{font-family:ui-monospace,monospace;font-size:13px;resize:vertical}
 .crown{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-style:normal;font-size:20px}
 .rrest{margin-top:8px}
 .ichoice{display:grid;gap:8px;text-align:left}.ichoice .card{width:100%}
-.phead{display:flex;gap:12px;align-items:center;text-align:left}.phead.pth{margin:-6px -6px 0;padding:14px;border-radius:16px;border:2px solid;color:#fff;text-shadow:0 1px 3px #0008}.pth .pav{background:#ffffff26}.pth h3{color:#fff}.ptag{font-size:13px;font-weight:700;opacity:.8;margin-left:2px}.ptitle{font-weight:800;font-size:15px;margin-top:2px}.pst{font-size:12.5px;opacity:.9;margin-top:2px}.pst .dot{box-shadow:0 0 0 3px #fff6}.pthm{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;text-align:left}.pthm .sw{flex:none;width:28px;height:28px;border-radius:8px;border:1px solid var(--line)}.rtitle{font-size:11.5px;font-weight:700;color:var(--accent);text-align:center;line-height:1.2}.ptiles{grid-template-columns:repeat(3,1fr);margin-top:12px;gap:6px}.modal .ptiles .tile{display:grid;grid-template-columns:1fr;justify-items:center;align-content:center;gap:2px;text-align:center;padding:10px 4px}.ptiles .tile b{font-size:16px}.ptiles .tile span{font-size:11.5px;color:var(--ink2);line-height:1.2}.pbadges{display:flex;flex-wrap:wrap;gap:4px;font-size:22px}
+.phead{display:flex;gap:12px;align-items:center;text-align:left}.phead.pth{margin:-6px -6px 0;padding:14px;border-radius:16px;border:2px solid;color:#fff;text-shadow:0 1px 3px #0008}.pth .pav{background:#ffffff26}.pth h3{color:#fff}.phero .pbadge.pav2{font-size:30px;font-weight:400}.phero .rank{font-size:18px}.phero .ptitle,.phero .pst{position:relative}.ptag{font-size:13px;font-weight:700;opacity:.8;margin-left:2px}.ptitle{font-weight:800;font-size:15px;margin-top:2px}.pst{font-size:12.5px;opacity:.9;margin-top:2px}.pst .dot{box-shadow:0 0 0 3px #fff6}.pthm{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px;text-align:left}.pthm .sw{flex:none;width:28px;height:28px;border-radius:8px;border:1px solid var(--line)}.rtitle{font-size:11.5px;font-weight:700;color:var(--accent);text-align:center;line-height:1.2}.ptiles{grid-template-columns:repeat(3,1fr);margin-top:12px;gap:6px}.modal .ptiles .tile{display:grid;grid-template-columns:1fr;justify-items:center;align-content:center;gap:2px;text-align:center;padding:10px 4px}.ptiles .tile b{font-size:16px}.ptiles .tile span{font-size:11.5px;color:var(--ink2);line-height:1.2}.pbadges{display:flex;flex-wrap:wrap;gap:4px;font-size:22px}
 .modal .box.wide .phead h3{text-align:left}
 .qhint{margin:-6px 0 10px;font-size:13.5px}
 .tag.en{background:#1d4ed8;color:#fff}
@@ -1316,17 +1316,33 @@ function inviteChoice(uid){
   document.body.appendChild(d);
 }
 
+/* --- profile theme card: a scoped copy of the home-hero theme CSS --- */
+function phCSS(){
+  if(document.getElementById('phcss')) return; const out=[];
+  const conv=sel=>sel.split(',').map(x=>x.trim()).map(x=>x.replace(/^(html)?((?:\.[gk]\d+)*)\s*(?:\.hero\s+)?\.badge-lv/,(m,h,g)=>'.hero'+(g?'':'')+' .pbadge'+(g?'@@'+g:''))).map(x=>x.includes('@@')?x.replace(/^\.hero \.pbadge@@((?:\.[gk]\d+)+)(.*)$/,(m,g,rest)=>g+' .hero .pbadge'+rest):x).filter(x=>x.includes('.hero')&&!/\.top|body|#/.test(x)).map(x=>x.replace(/^html/,'').replace(/^((?:\.[gk]\d+)+)\s+\.hero/,(m,g)=>'.phero'+g.replace(/\.([gk])(\d+)/g,'.p$1$2')).replace(/^\.hero/,'.phero')).filter(x=>x.startsWith('.phero'));
+  const walk=(rules,wrap)=>{ for(const r of rules){ if(r.cssRules&&r.media){ walk(r.cssRules,'@media '+r.media.mediaText); continue; } if(!r.selectorText||!(r.selectorText.includes('.hero')||r.selectorText.includes('.badge-lv'))) continue; const sl=conv(r.selectorText); if(!sl.length) continue; const t=sl.join(',')+'{'+r.style.cssText+'}'; out.push(wrap?wrap+'{'+t+'}':t); } };
+  for(const sh of document.styleSheets){ try{ walk(sh.cssRules,''); }catch(e){} }
+  out.push('.phero{border-radius:18px;padding:16px;margin:-6px -6px 0;text-align:left}.phero .psp{position:absolute;inset:0;overflow:hidden;pointer-events:none}.phero .psp i{position:absolute;bottom:-14px;width:10px;height:10px;background:var(--gl2);-webkit-mask:var(--SPK) center/contain no-repeat;mask:var(--SPK) center/contain no-repeat;opacity:0;animation:prise linear infinite}@keyframes prise{0%{transform:translateY(0) rotate(0) scale(.6);opacity:0}15%{opacity:.9}100%{transform:translateY(-200px) rotate(300deg) scale(1.1);opacity:0}}@media (prefers-reduced-motion:reduce){.phero .psp{display:none}}');
+  const st=document.createElement('style'); st.id='phcss'; st.textContent=out.join('\n'); document.head.appendChild(st);
+}
+function pheroHTML(ti,inner){
+  const t=themeOf(ti), cls=['phero','p'+t.pat,'pk'+(ti%5+1)]; for(let g=1;g<=t.r;g++) cls.push('pg'+g);
+  const sty='--h1:'+t.h[0]+';--h2:'+t.h[1]+';--h3:'+t.h[2]+';--hang:'+t.ang+'deg;--frame:'+(t.r>=8?'#d4a017':t.frame)+';--th-a:'+t.a[0]+';--th-b:'+t.a[1];
+  const spk=t.r>=8?'<span class="psp" aria-hidden="true">'+Array.from({length:t.r>=9?12:7},(_,k)=>'<i style="left:'+(k*97%100)+'%;animation-duration:'+(4+(k*37%40)/10)+'s;animation-delay:-'+((k*53%50)/10)+'s"></i>').join('')+'</span>':'';
+  return '<div class="'+cls.join(' ')+'" style="'+sty+'"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="orn" aria-hidden="true"></span><span class="medal" aria-hidden="true"></span>'+spk+'<span class="ico" aria-hidden="true">'+t.ic+'</span>'+inner+'</div>';
+}
+
 /* --- public profile --- */
 async function showProfile(uid){
   if(!uid||!ON.user) return; let p=null;
   try{ const s=await FB.getDoc(uref(uid)); if(s.exists()) p=Object.assign({uid},s.data()); }catch(e){ toast('⚠️',esc(authMsg(e))); return; }
-  if(!p){ toast('⚠️','Profil bulunamadı.'); return; } PL[uid]=p;
+  if(!p){ toast('⚠️','Profil bulunamadı.'); return; } PL[uid]=p; phCSS();
   const on=Date.now()-ts(p.lastSeen)<18e4, since=ts(p.createdAt), acc=p.acc!=null?'%'+p.acc:'–';
   const badges=(p.ach||[]).filter(k=>ACH[k]).slice(-16);
   const li=Math.max(0,Math.min(49,(p.level||1)-1)), ti=p.theme!=null&&p.theme<=li?p.theme:li, TH=themeOf(ti), RK=themeOf(li), title=p.title||LEVELS[li][1];
   const st=(v,l)=>'<div class="tile"><b>'+v+'</b><span>'+l+'</span></div>';
   $$('.modal.prof-m').forEach(x=>x.remove()); const d=document.createElement('div'); d.className='modal prof-m';
-  d.innerHTML='<div class="box wide" role="dialog" aria-modal="true" aria-label="Oyuncu profili"><div class="phead pth" style="background:linear-gradient('+TH.ang+'deg,'+TH.h[0]+','+TH.h[1]+','+TH.h[2]+');border-color:'+(TH.r>=8?'#d4a017':TH.frame)+'"><span class="pav">'+(p.avatar||'👤')+'</span><div style="min-width:0"><h3 style="margin:0">'+esc(p.name)+'<span class="ptag">#'+tagOf(uid)+'</span></h3><div class="ptitle">'+RK.ic+' '+esc(title)+'</div><div class="pst">'+(on?'<span class="dot"></span> Çevrimiçi':'Son görülme: '+(ts(p.lastSeen)?new Date(ts(p.lastSeen)).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}):'–'))+'</div></div></div><div class="pthm"><span class="sw" style="background:linear-gradient('+TH.ang+'deg,'+TH.h[0]+','+TH.h[1]+','+TH.h[2]+')" aria-hidden="true"></span><span><b>Tema:</b> '+esc(TH.name)+' <span class="muted">· '+esc(TH.pd)+' desen · '+esc(TH.orn)+'</span></span></div>'+
+  d.innerHTML='<div class="box wide" role="dialog" aria-modal="true" aria-label="Oyuncu profili">'+pheroHTML(ti,'<div class="lvl"><div class="pbadge pav2">'+(p.avatar||'👤')+'</div><div style="min-width:0"><div class="sub">Seviye '+(li+1)+' · '+(p.xp||0)+' XP</div><div class="rank">'+esc(p.name)+'<span class="ptag">#'+tagOf(uid)+'</span></div><div class="ptitle">'+RK.ic+' '+esc(title)+'</div><div class="pst">'+(on?'<span class="dot"></span> Çevrimiçi':'Son görülme: '+(ts(p.lastSeen)?new Date(ts(p.lastSeen)).toLocaleString('tr-TR',{dateStyle:'short',timeStyle:'short'}):'–'))+'</div></div></div>')+'<div class="pthm"><span class="sw" style="background:linear-gradient('+TH.ang+'deg,'+TH.h[0]+','+TH.h[1]+','+TH.h[2]+')" aria-hidden="true"></span><span><b>Tema:</b> '+esc(TH.name)+' <span class="muted">· '+esc(TH.pd)+' desen · '+esc(TH.orn)+'</span></span></div>'+
     '<div class="tiles ptiles">'+st('Sv '+(p.level||1),(p.xp||0)+' XP')+st(acc,'doğruluk')+st(p.answered||0,'cevaplanan soru')+st((p.rwins||0)+' / '+(p.rgames||0),'oda birinciliği / oyun')+st((p.wins||0)+'-'+(p.draws||0)+'-'+(p.losses||0),'düello G-B-M')+st(p.achN||0,'rozet')+'</div>'+
     (badges.length?'<div class="lbl">Rozetler</div><div class="pbadges">'+badges.map(k=>'<span title="'+esc(ACH[k][1])+'">'+ACH[k][0]+'</span>').join('')+'</div>':'')+
     (since?'<p class="muted" style="font-size:12.5px;margin:10px 0 0">Üyelik: '+new Date(since).toLocaleDateString('tr-TR')+'</p>':'')+
